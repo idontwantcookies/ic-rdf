@@ -9,7 +9,6 @@ using .Utils
 const MAX_VERTICES = 50
 
 
-
 @testset "Ciclos" begin
     for n in 3:MAX_VERTICES
         e = gera_ciclo(n)

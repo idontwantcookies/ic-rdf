@@ -1,9 +1,42 @@
 module Utils
 
-export gera_ciclo, gera_caminho, gera_clique, gera_anticlique, gera_grafo_n_p, solução_minimal
+export gera_ciclo, gera_caminho, gera_clique, gera_anticlique, gera_grafo_n_p, gera_grafo_n_p_conexo
+export solução_minimal, read_graph, matriz_base_politopo_cobertura
 
 using Random
 using Test
+using LinearAlgebra
+
+function read_graph(file)
+    linhas = readlines(file)
+
+    n = parse(Int, strip(linhas[1]))
+    e = zeros(Int, n, n)
+
+    for i in 1:n
+        valores = split(strip(linhas[i+1]))
+        for j in 1:n
+            e[i, j] = parse(Int, valores[j])
+        end
+    end
+
+    return n, e
+end
+
+function matriz_base_politopo_cobertura(n, e)
+    A = ones(Int, n, n) - I
+    B = I
+    C = copy(A)
+    D = zeros(Int, n, n)
+
+    for j in 1:n
+        i = findfirst(x -> x == 1, e[:, j])
+        C[i, j] = 0
+        D[i, j] = 1
+    end
+
+    return [A C; B D]
+end
 
 function gera_ciclo(n)
     p = randperm(n)
@@ -54,6 +87,19 @@ function gera_grafo_n_p(n, p)
         end
     end
     return e
+end
+
+function gera_grafo_n_p_conexo(n, p)
+    e = gera_grafo_n_p(n, p)
+    idx = trues(n)
+    c = 0
+    for i in 1:n
+        if all(e[i, :] .== false)
+            idx[i] = false
+            c += 1
+        end
+    end
+    return n - c, e[idx, idx]
 end
 
 function solução_minimal(n, e, w, f)
