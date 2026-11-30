@@ -1,0 +1,163 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{amsmath, amssymb}
+\usepackage[a4paper, margin=2cm]{geometry}
+
+\title{IC-Felipe}
+\author{Marcio Santos}
+\date{March 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Notação}
+
+Denotamos por $G = (V,E)$ um grafo simples, com conjunto de vértices V e arestas E. Dados dois vértices adjacentes $u,v \in V$, denotamos a aresta que os conecta como $uv \in E$. O conjunto de todos os vértices adjacentes a $u$ é denotado por $N(u)$ e chamado de \textit{vizinhança} de $u$. A \textit{vizinhança fechada} de $u$ é denotada por $N[u] := N(u) \cup \{u\}$. A vizinhança de um conjunto de vértices $S \subset V$ é dada por $N(S) = \bigcup_{u \in S} N(u)$ e $N[S] = \bigcup_{u \in S} N[u]$.
+
+\section{Dominação Romana}
+
+\subsection{Definição}
+
+Seja $G = (V,E)$ um grafo simples.
+
+Uma função $f : V \to \{0,1,2\}$ é chamada de \textit{função de dominação romana} (RDF) se
+$$\forall v \in V \text{ com } f(v)=0,\; \exists u \in N(v) \text{ tal que } f(u)=2$$
+
+O peso de $f$ é definido por
+$$ w(f) = \sum_{v \in V} f(v)$$
+
+O número de dominação romana de $G$ é
+$$\gamma_R(G) = \min \{ w(f) : f \text{ é uma RDF de } G \}$$
+
+\subsection{Modelo Padrão}
+
+Definimos as variáveis binárias:
+$$
+x_v =
+\begin{cases}
+    1, & \text{se } f(v) = 1, \\
+    0, & \text{caso contrário,}
+\end{cases}
+\qquad
+y_v =
+\begin{cases}
+    1, & \text{se } f(v) = 2, \\
+    0, & \text{caso contrário.}
+\end{cases}
+$$
+
+O modelo de programação inteira para o problema de dominação romana é:
+
+\begin{align}
+    \min \quad & \sum_{v \in V} x_v + 2\sum_{v \in V} y_v& \label{RD::obj}\\
+    \text{sujeito a} \quad 
+    & x_v + y_v + \sum_{u \in N(v)} y_u \ge 1,& \quad \forall v \in V \label{RD::cover}\\
+    & x_v + y_v \le 1,& \quad \forall v \in V \label{RD::exclu}\\
+    & x_v, y_v \in \{0,1\},& \quad \forall v \in V. \label{RD::limits}
+\end{align}
+
+A função objetivo~\ref{RD::obj}
+Restrições~\ref{RD::cover}
+Restrições~\ref{RD::exclu}
+Restrições~\ref{RD::limits}
+
+\section{Dominação Romana Fraca}
+
+\subsection{Definição}
+
+Uma função $f : V \to \{0,1,2\}$ é chamada de \textit{função de dominação romana fraca} (WRDF) se
+$$\forall u \in V \text{ com } f(v)=0,\; \exists v \in N(u) \text{ com } f(v) \ge 1$$
+
+tal que a função $f' : V \to \{0,1,2\}$ definida por
+$$f'(u) = 1,\quad f'(v) = f(v) - 1,\quad f'(w) = f(w)\ \text{para todo} w \in V \setminus {u,v},$$
+é uma função dominante, isto é,
+$$\forall w \in V \text{ com } f'(w)=0,\; \exists k \in N(w) \text{ tal que } f'(k) \ge 1.$$
+
+O número de dominação romana fraca de $G$ é
+$$\gamma_r(G) = \min \{ w(f) : f \text{ é uma WRDF de } G \}.$$
+
+\subsection{Modelo Padrão}
+
+Variáveis:
+$$
+    x_v = \begin{cases}
+        1, & \text{se } f(v) = 1, \\
+        0, & \text{caso contrário,}
+    \end{cases}
+    \qquad
+    y_v = \begin{cases}
+        1, & \text{se } f(v) = 2, \\
+        0, & \text{caso contrário.}
+    \end{cases}
+    $$
+    .
+    $$
+    z_{uv} = \begin{cases}
+        1, & \text{se } u \text{ cobre } v \text{ e } f(u) = 1, \\
+        0, & \text{caso contrário.}
+        \end{cases}
+    \qquad
+$$
+
+
+O modelo de programação inteira para o problema de dominação romana fraca [MARCIO] é:
+
+\begin{alignat}{3}
+    \min \quad
+        && \sum_{u \in V} x_u + 2 \sum_{u \in V} y_u
+        & 
+        & \label{RDF::obj}\\
+    \text{s.a.} \quad
+        && x_u + y_u
+        & \leq 1
+        & \forall u \in V \label{RDF::exclu}\\
+    && x_u + y_u + \sum_{v \in N(u)} (z_{uv} + y_v)
+        & \geq 1
+        & \forall u \in V \label{RDF::cover}\\
+    && y_w + x_w + \sum_{k \in N(w) \setminus N(u)} (x_k + y_k)
+        & \geq z_{uv}
+        & \qquad \forall u \in V,\ v \in N(u),\ k \in V \setminus N[v] \label{RDF::trans}\\
+    && z_{uv}
+        & \leq x_u
+        & \forall u \in V,\ v \in N(u) \label{RDF::lin}\\
+    && x_v, y_v, z_uv
+        & \in \{0,1\}
+        & \forall u, v \in V \label{RDF::limits}
+\end{alignat}
+
+A função objetivo~\ref{RDF::obj} é responsável por calcular $w(f)$;
+as restrições ~\ref{RDF::exclu} forçam que cada vértice deve escolher um valor para sua função $f$ e apenas 1, ou seja, que $V_1 \text{ e } V_2$ sejam disjuntos;
+as restrições~\ref{RDF::cover} forçam que os vértices em $V_0$ devem ser cobertos por um vizinho e este deve pertencer a $V_1$ ou $V_2$;
+restrições~\ref{RDF::trans} forçam que se $v$ pertence a $V_1$ e cobre $u$, então ao mover o exercito de $v$ para $u$, cobrimos todos os vizinhos de $u$ e o próprio $u$, mas todos os demais vértices precisam ou estarem em $V_1 \cup V_2$ ou terem um vizinho neste conjunto;
+Restrições~\ref{RDF::lin} forçam que apenas elementos de $V_1$ e $V_2$ podem cobrir um elementos de $V_0$;
+Restrições~\ref{RDF::limits} são os limites das variáveis.
+
+O modelo clássico [BURGER] é
+
+\begin{alignat}{3}
+    \min \quad
+        && \sum_{u\in V} (x_u + 2y_u) 
+        & 
+        & \label{WRDF:Burger:obj}\\
+    \text{s.a.}\quad
+        && \sum_{v \in N[u]} (x_v + y_v) 
+        & \ge 1
+        & \forall u\in V \label{WRDF:Burger:cover}\\
+    && x_v + y_v
+        & \le 1
+        & \forall u\in V \label{WRDF:Burger:disjoint}\\
+    && x_u + y_u + \sum_{v \in N(V)}z_{uv}
+        & \ge 1
+        & \forall u \in V \label{WRDF:Burger:swap_cover}\\
+    && x_u + y_u - x_v - y_v + 1
+        & \ge 2z_{uv}
+        & \forall v \in V, \forall u \in N(v) \label{WRDF:Burger:swap}\\
+    && x_v, y_v, z_{uv}
+        & \in \{0,1\}
+        & \forall u,v\in V \label{WRDF:Burger:binary}\\
+\end{alignat}
+
+
+
+\end{document}

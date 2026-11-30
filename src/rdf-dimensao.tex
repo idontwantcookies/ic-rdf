@@ -1,0 +1,755 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage[margin=2.8cm]{geometry}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\hypersetup{colorlinks=true, linkcolor=black!70!blue, citecolor=black!70!blue,
+            urlcolor=black!60!blue}
+
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{proposicao}[teorema]{Proposição}
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{corolario}[teorema]{Corolário}
+\theoremstyle{definition}
+\newtheorem{definicao}[teorema]{Definição}
+\newtheorem{exemplo}[teorema]{Exemplo}
+\theoremstyle{remark}
+\newtheorem{observacao}[teorema]{Observação}
+\newtheorem{problema}[teorema]{Problema em aberto}
+
+\newtcolorbox{roteiro}[1][Roteiro da demonstração]{
+  colback=black!3, colframe=black!45, fonttitle=\bfseries,
+  title=#1, boxrule=0.4pt, arc=2pt, left=6pt, right=6pt, top=5pt, bottom=5pt}
+
+% notação
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\PRDF}{\mathcal{P}_{\mathrm{RDF}}}
+\newcommand{\ex}[1]{\mathbf{e}^{x}_{#1}}
+\newcommand{\ey}[1]{\mathbf{e}^{y}_{#1}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\dimop}{\operatorname{dim}}
+\newcommand{\spanop}{\operatorname{span}}
+\newcommand{\gR}{\gamma_R}
+\DeclareMathOperator{\aff}{aff}
+
+\lstset{
+  basicstyle=\ttfamily\footnotesize, keywordstyle=\color{blue!60!black},
+  commentstyle=\color{green!35!black}\itshape, stringstyle=\color{orange!70!black},
+  breaklines=true, frame=single, rulecolor=\color{black!25},
+  showstringspaces=false, language=Python, numbers=left,
+  numberstyle=\tiny\color{black!45}, xleftmargin=1.2em
+}
+
+\title{\bf O politopo da Dominação Romana:\\ dimensão e facetas triviais}
+\author{Notas de Iniciação Científica\\[2pt]
+\normalsize Projeto: Dominação Romana em grafos --- abordagem poliédrica}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Estas notas estabelecem o primeiro resultado da linha poliédrica do projeto: o
+politopo $\PRDF(G)\subseteq\R^{2n}$, envoltória convexa dos vetores de incidência
+das funções de dominação romana de $G$, tem dimensão máxima $2n$ se e somente se
+$G$ não possui vértices isolados. A partir daí caracterizamos as três famílias de
+desigualdades \emph{triviais} da formulação de Burger, de Villiers e van Vuuren
+(2013) que definem facetas, e mostramos que \emph{toda} restrição de cobertura
+$x_v+y_v+\sum_{u\in N(v)}y_u\ge 1$ define uma faceta --- um contraste
+interessante com o caso do \emph{set covering} clássico, em que as
+\emph{neighborhood facets} de Sassano (1989) exigem hipóteses adicionais.
+Todos os resultados foram verificados computacionalmente por enumeração
+exaustiva em todos os grafos com até $6$ vértices (Apêndice~\ref{ap:codigo}).
+\end{abstract}
+
+\tableofcontents
+
+\section{Por que começar pela dimensão}
+\label{sec:motivacao}
+
+Quando se estuda a estrutura facial de um politopo $P$, o primeiro passo é sempre
+determinar $\dimop(P)$, e isso não é uma formalidade burocrática: é o que dá
+sentido a todo o resto. A razão é a seguinte.
+
+Se $P\subseteq\R^d$ satisfaz $\dimop(P)=d$ (dizemos que $P$ é \emph{de dimensão
+plena}, ou \emph{full-dimensional}), então $P$ admite uma \emph{única} descrição
+minimal por desigualdades lineares, a menos de multiplicação de cada
+desigualdade por uma constante positiva; e essa descrição é exatamente a lista
+das facetas de $P$. Se, ao contrário, $\dimop(P)<d$, então $P$ está contido em
+algum hiperplano, e qualquer desigualdade válida pode ser somada a múltiplos das
+equações implícitas sem alterar nada --- não há mais unicidade, e a pergunta
+``esta desigualdade define uma faceta?'' passa a exigir cuidado extra
+(comparar coeficientes deixa de fazer sentido).
+
+Por isso Sassano abre \cite{sassano1989} com a Proposição~2.1, que diz
+exatamente isto para o politopo de cobertura $Q(G)$: ele é de dimensão plena se
+e somente se $|N(u)|\ge 2$ para todo $u\in U$. As notas a seguir são o análogo
+dessa proposição para o politopo da dominação romana --- ou seja, são o primeiro
+tijolo do programa que o projeto se propõe a executar.
+
+\subsection*{Nota de leitura}
+As demonstrações estão escritas de forma deliberadamente detalhada: cada ponto
+usado é exibido explicitamente e a verificação de que ele é uma RDF aparece por
+extenso. Quem já tem prática pode pular as verificações; quem está começando
+pode usá-las como modelo, porque \emph{todas} as demonstrações deste texto seguem
+o mesmo esqueleto (Lema~\ref{lema:dim}).
+
+\section{Notação e definições}
+\label{sec:notacao}
+
+Seja $G=(V,E)$ um grafo simples, finito e não orientado, com $|V|=n$. Para
+$v\in V$, escrevemos $N(v)=\{u\in V: uv\in E\}$ para a vizinhança aberta e
+$N[v]=N(v)\cup\{v\}$ para a fechada; $\delta(G)=\min_{v\in V}|N(v)|$ é o grau
+mínimo. Dizemos que $v$ é \emph{isolado} quando $N(v)=\emptyset$.
+
+\begin{definicao}[Função de dominação romana]
+\label{def:rdf}
+Uma função $f:V\to\{0,1,2\}$ é uma \emph{função de dominação romana} (RDF, de
+\emph{Roman dominating function}) em $G$ se
+\[
+  \forall v\in V:\quad f(v)=0 \;\Longrightarrow\; \exists\, u\in N(v)
+  \text{ com } f(u)=2 .
+\]
+O \emph{peso} de $f$ é $w(f)=\sum_{v\in V}f(v)$, e o \emph{número de dominação
+romana} é $\gR(G)=\min\{w(f): f \text{ é RDF em } G\}$.
+\end{definicao}
+
+Esta é a definição de Cockayne, Dreyer, Hedetniemi e Hedetniemi
+\cite{cockayne2004}, que formalizou o problema proposto por ReVelle e Rosing
+\cite{revelle2000} a partir do artigo de divulgação de Stewart.
+Denotamos por $\mathcal{F}(G)$ o conjunto de todas as RDFs de $G$. Note que
+$\mathcal{F}(G)\neq\emptyset$ para todo $G$, pois a função constante
+$f\equiv 1$ é sempre uma RDF (nenhum vértice recebe $0$, logo a implicação da
+Definição~\ref{def:rdf} é vacuamente verdadeira). Esse ponto ``barato'' será a
+âncora de todas as demonstrações.
+
+\subsection{Codificação binária e o politopo}
+
+Seguimos a codificação de Burger, de Villiers e van Vuuren
+\cite{burger2013}: a cada $f\in\mathcal{F}(G)$ associamos o par de vetores
+característicos $(x^f,y^f)\in\{0,1\}^{V}\times\{0,1\}^{V}$ dado por
+\begin{equation}
+\label{eq:codificacao}
+x^f_v=\begin{cases}1,& f(v)=1\\ 0,&\text{caso contrário}\end{cases}
+\qquad\qquad
+y^f_v=\begin{cases}1,& f(v)=2\\ 0,&\text{caso contrário.}\end{cases}
+\end{equation}
+
+A aplicação $f\mapsto (x^f,y^f)$ é uma bijeção entre $\{0,1,2\}^V$ e o conjunto
+$\{(x,y)\in\{0,1\}^{2V}: x_v+y_v\le 1\ \forall v\}$; sob ela, $f$ é RDF se e
+somente se
+\begin{equation}
+\label{eq:cobertura}
+x_v+y_v+\sum_{u\in N(v)}y_u\;\ge\;1 \qquad \forall v\in V,
+\end{equation}
+e o peso de $f$ vira a função linear $\sum_{v}(x_v+2y_v)$. Assim,
+computar $\gR(G)$ equivale a resolver o programa binário
+\begin{equation}
+\label{eq:bvv}
+\gR(G)=\min\Big\{\textstyle\sum_{v\in V}(x_v+2y_v)\;:\;
+\eqref{eq:cobertura},\; x_v+y_v\le 1\ \forall v,\; x,y\in\{0,1\}^V\Big\},
+\end{equation}
+que é exatamente a formulação BVV de \cite{burger2013}.
+
+\begin{definicao}[Politopo da dominação romana]
+\label{def:politopo}
+\[
+  \PRDF(G) \;=\; \conv\big\{\,(x^f,y^f)\in\R^{2n} \;:\; f\in\mathcal{F}(G)\,\big\}.
+\]
+\end{definicao}
+
+Identificamos $\R^{2n}$ com $\R^{V}\times\R^{V}$ e denotamos por
+$\ex{v}$ e $\ey{v}$ os vetores da base canônica correspondentes,
+respectivamente, à coordenada $x_v$ e à coordenada $y_v$. Com isso, o ponto
+associado a $f\equiv 1$ é $\mathbf{1}^x:=\sum_{v\in V}\ex{v}$.
+
+\subsection{Ferramenta básica: como se calcula uma dimensão}
+
+\begin{definicao}
+A \emph{dimensão} de um politopo $P$, $\dimop(P)$, é o número máximo de pontos
+afimmente independentes em $P$, menos $1$. Equivalentemente, é a dimensão do
+menor subespaço afim que contém $P$.
+\end{definicao}
+
+Na prática nunca se trabalha com ``afimmente independentes'' diretamente ---
+converte-se para independência linear com o lema a seguir, que é o único
+instrumento técnico usado no texto todo.
+
+\begin{lema}[Redução a independência linear]
+\label{lema:dim}
+Seja $P\subseteq\R^d$ um politopo não vazio e $p^0\in P$ um ponto qualquer.
+Então
+\[
+  \dimop(P)\;=\;\dimop\Big(\spanop\{\,p-p^0 \;:\; p\in P\,\}\Big).
+\]
+Em particular, se existirem $p^1,\dots,p^d\in P$ tais que os $d$ vetores
+$p^1-p^0,\dots,p^d-p^0$ geram $\R^d$, então $\dimop(P)=d$.
+\end{lema}
+
+\begin{proof}
+Pontos $p^0,p^1,\dots,p^k$ são afimmente independentes exatamente quando os
+vetores $p^1-p^0,\dots,p^k-p^0$ são linearmente independentes (é a definição de
+independência afim, escrita com $p^0$ como origem). Logo o número máximo de
+pontos afimmente independentes de $P$ é $1+r$, onde $r$ é o posto do conjunto de
+diferenças $\{p-p^0: p\in P\}$; subtraindo $1$ obtemos $\dimop(P)=r$.
+Para a segunda afirmação: se os $d$ vetores geram $\R^d$, então eles são
+linearmente independentes (um conjunto gerador de $\R^d$ com exatamente $d$
+elementos é base), logo $r\ge d$; e $r\le d$ trivialmente.
+\end{proof}
+
+\begin{roteiro}[Como todas as provas deste texto funcionam]
+Para mostrar que $\dimop(\PRDF(G))=2n$:
+\begin{enumerate}[label=(\arabic*),nosep,leftmargin=*]
+\item escolha um ponto-âncora fácil ($f\equiv 1$);
+\item construa $2n$ RDFs obtidas por perturbações \emph{locais} de $f\equiv 1$;
+\item calcule as $2n$ diferenças e mostre que elas geram $\R^{2n}$ --- na
+prática, mostrando que cada vetor da base canônica está no espaço gerado.
+\end{enumerate}
+O passo (3) é mais fácil do que provar independência linear ``na mão'', porque
+combinações lineares dos vetores construídos se cancelam de forma bem
+comportada. Para facetas, o esqueleto é idêntico: troca-se $\R^{2n}$ pelo
+hiperplano homogêneo associado à desigualdade e $2n$ por $2n-1$.
+\end{roteiro}
+
+\section{A dimensão de $\PRDF(G)$}
+\label{sec:dimensao}
+
+\subsection{A condição necessária}
+
+\begin{proposicao}
+\label{prop:isolado}
+Se $G$ possui um vértice isolado $v$, então
+$\dimop(\PRDF(G))\le 2n-1$.
+\end{proposicao}
+
+\begin{proof}
+Seja $v$ isolado, isto é, $N(v)=\emptyset$. Se $f$ é uma RDF, então $f(v)\ne 0$:
+de fato, $f(v)=0$ exigiria um vizinho de $v$ com valor $2$, e $v$ não tem
+vizinho algum. Logo $f(v)\in\{1,2\}$ e, pela codificação
+\eqref{eq:codificacao}, todo ponto $(x^f,y^f)$ satisfaz
+\[
+  x^f_v+y^f_v=1 .
+\]
+Como essa igualdade vale em todos os geradores de $\PRDF(G)$ e é linear, ela vale
+em toda a envoltória convexa. Assim $\PRDF(G)$ está contido no hiperplano
+$\{(x,y)\in\R^{2n}: x_v+y_v=1\}$, cuja dimensão é $2n-1$.
+\end{proof}
+
+\subsection{O resultado principal}
+
+\begin{teorema}[Dimensão do politopo da RDF]
+\label{teo:dimensao}
+Seja $G=(V,E)$ um grafo simples com $n=|V|\ge 1$. Então
+\[
+  \dimop\big(\PRDF(G)\big)=2n
+  \qquad\Longleftrightarrow\qquad
+  \delta(G)\ge 1,
+\]
+isto é, se e somente se $G$ não possui vértices isolados.
+\end{teorema}
+
+\begin{proof}
+A implicação ($\Rightarrow$) é a contrapositiva da
+Proposição~\ref{prop:isolado}. Provemos ($\Leftarrow$).
+
+Suponha $\delta(G)\ge 1$, ou seja, $N(v)\ne\emptyset$ para todo $v\in V$. Como
+$\PRDF(G)\subseteq\R^{2n}$, temos sempre $\dimop(\PRDF(G))\le 2n$; basta então
+exibir, pelo Lema~\ref{lema:dim}, um ponto-âncora e $2n$ pontos cujas diferenças
+gerem $\R^{2n}$.
+
+\medskip
+\noindent\textbf{Ponto-âncora.} Tome $f^0\equiv 1$, isto é, $f^0(v)=1$ para todo
+$v$. Nenhum vértice recebe valor $0$, logo $f^0$ é RDF. Seu ponto é
+\[
+  p^0 \;=\; \sum_{v\in V}\ex{v}\;=\;(\mathbf{1},\mathbf{0}).
+\]
+
+\medskip
+\noindent\textbf{Primeira família ($n$ pontos).} Para cada $v\in V$, defina
+\[
+  f^v(u)=\begin{cases} 2, & u=v,\\ 1, & u\ne v.\end{cases}
+\]
+Como $f^v$ não atribui $0$ a vértice algum, $f^v$ é RDF. Seu ponto $p^v$ difere
+de $p^0$ apenas nas coordenadas de $v$: a coordenada $x_v$ cai de $1$ para $0$ e
+a coordenada $y_v$ sobe de $0$ para $1$. Portanto
+\begin{equation}
+\label{eq:direcao-a}
+  a^v \;:=\; p^v-p^0 \;=\; \ey{v}-\ex{v}, \qquad v\in V.
+\end{equation}
+
+\medskip
+\noindent\textbf{Segunda família ($n$ pontos).} Aqui usamos a hipótese
+$\delta(G)\ge 1$. Para cada $v\in V$, escolha (de uma vez por todas) um vizinho
+$w(v)\in N(v)$ --- tal vizinho existe precisamente porque $v$ não é isolado ---
+e defina
+\[
+  g^v(u)=\begin{cases}
+    0, & u=v,\\
+    2, & u=w(v),\\
+    1, & \text{caso contrário.}
+  \end{cases}
+\]
+Note que $w(v)\ne v$, de modo que $g^v$ está bem definida.
+
+\emph{Verificação de que $g^v$ é RDF:} o único vértice com valor $0$ é $v$, e
+$w(v)\in N(v)$ satisfaz $g^v(w(v))=2$. A condição da
+Definição~\ref{def:rdf} está cumprida.
+
+Comparando $g^v$ com $f^0$: em $v$, o valor caiu de $1$ para $0$ (a coordenada
+$x_v$ cai de $1$ para $0$, e $y_v$ permanece $0$); em $w(v)$, o valor subiu de
+$1$ para $2$ (exatamente a mesma alteração que produziu $a^{w(v)}$). Logo o ponto
+$q^v$ de $g^v$ satisfaz
+\begin{equation}
+\label{eq:direcao-b}
+  b^v \;:=\; q^v - p^0 \;=\; -\ex{v} \;+\; \big(\ey{w(v)}-\ex{w(v)}\big)
+        \;=\; -\ex{v}+a^{w(v)}, \qquad v\in V.
+\end{equation}
+
+\medskip
+\noindent\textbf{As $2n$ diferenças geram $\R^{2n}$.} Seja
+$S=\spanop\{a^v, b^v : v\in V\}$. Para cada $v\in V$:
+\begin{itemize}[nosep,leftmargin=*]
+\item de \eqref{eq:direcao-b}, $\;b^v-a^{w(v)}=-\ex{v}$, e portanto
+      $\ex{v}\in S$;
+\item de \eqref{eq:direcao-a}, $\;a^v+\ex{v}=\ey{v}$, e portanto
+      $\ey{v}\in S$.
+\end{itemize}
+Logo $S$ contém todos os $2n$ vetores da base canônica de $\R^{2n}$, ou seja,
+$S=\R^{2n}$. Pelo Lema~\ref{lema:dim}, $\dimop(\PRDF(G))=2n$.
+\end{proof}
+
+\begin{observacao}[Onde exatamente a hipótese foi usada]
+Só em um lugar: na escolha de $w(v)\in N(v)$, na segunda família. É o que
+permite ``desligar'' um vértice (levar $f(v)$ de $1$ a $0$) sem sair do
+conjunto das RDFs --- e é justamente essa liberdade que falta quando $v$ é
+isolado. A recíproca da Proposição~\ref{prop:isolado} diz que essa é a
+\emph{única} obstrução possível.
+\end{observacao}
+
+\begin{observacao}[Contagem]
+Foram exibidos $1+n+n=2n+1$ pontos afimmente independentes. A contagem confere:
+o número máximo de pontos afimmente independentes de um politopo de dimensão
+$d$ é exatamente $d+1$, e aqui $d=2n$.
+\end{observacao}
+
+\begin{corolario}
+\label{cor:unicidade}
+Se $\delta(G)\ge 1$, então $\PRDF(G)$ admite uma descrição linear minimal única
+a menos de escalares positivos, dada exatamente pelo conjunto de suas facetas;
+e toda desigualdade que define faceta é caracterizada pela existência de $2n$
+pontos afimmente independentes de $\PRDF(G)$ que a satisfazem com igualdade.
+\end{corolario}
+
+\subsection{A outra codificação (ReVelle--Rosing) tem a mesma dimensão}
+
+A formulação original de \cite{revelle2000} usa uma codificação diferente:
+$\tilde{x}_v=1$ se $f(v)\ge 1$ e $\tilde{y}_v=1$ se $f(v)=2$, com restrições
+$\tilde y_v\le \tilde x_v$ e
+$\tilde x_v+\sum_{u\in N(v)}\tilde y_u\ge 1$. Denote por
+$\widetilde{\PRDF}(G)$ o politopo correspondente.
+
+\begin{proposicao}
+\label{prop:rr}
+A aplicação linear $T:\R^{2n}\to\R^{2n}$ dada por
+$T(x,y)=(x+y,\,y)$ é bijetora, tem determinante $1$ e satisfaz
+$T\big(\PRDF(G)\big)=\widetilde{\PRDF}(G)$. Consequentemente
+$\dimop(\widetilde{\PRDF}(G))=\dimop(\PRDF(G))$, e $T$ estabelece uma bijeção
+entre as facetas dos dois politopos.
+\end{proposicao}
+
+\begin{proof}
+Nos vetores de incidência, $f(v)\ge 1$ ocorre exatamente quando $f(v)=1$ ou
+$f(v)=2$, e esses casos são disjuntos; logo $\tilde x_v = x_v+y_v$ e
+$\tilde y_v=y_v$, que é precisamente $T$. A matriz de $T$ é triangular por
+blocos com blocos identidade na diagonal, portanto $\det T=1$ e $T$ é
+invertível. Aplicações lineares invertíveis comutam com envoltória convexa,
+preservam dimensão e levam faces em faces.
+\end{proof}
+
+\begin{observacao}[Tradução das restrições]
+\label{obs:traducao}
+Sob $T$, as desigualdades da formulação BVV viram as da formulação RR:
+\[
+\begin{array}{lcl}
+  x_v\ge 0 &\longmapsto& \tilde x_v-\tilde y_v\ge 0,\ \text{ isto é, } \tilde y_v\le \tilde x_v;\\[2pt]
+  y_v\ge 0 &\longmapsto& \tilde y_v\ge 0;\\[2pt]
+  x_v+y_v\le 1 &\longmapsto& \tilde x_v\le 1;\\[2pt]
+  x_v+y_v+\sum_{u\in N(v)}y_u\ge 1 &\longmapsto&
+     \tilde x_v+\sum_{u\in N(v)}\tilde y_u\ge 1.
+\end{array}
+\]
+Ou seja: os dois modelos da literatura são a \emph{mesma} face lattice vista em
+coordenadas diferentes. Uma consequência prática: qualquer resultado de faceta
+provado em um modelo se transporta para o outro sem novo trabalho.
+\end{observacao}
+
+\section{As facetas triviais}
+\label{sec:triviais}
+
+Nesta seção supomos sempre $\delta(G)\ge 1$, de modo que
+$\PRDF(G)$ tem dimensão plena $2n$ (Teorema~\ref{teo:dimensao}) e uma
+desigualdade válida define faceta se e somente se a face que ela induz tem
+dimensão $2n-1$.
+
+Uma observação que economiza trabalho: se $\alpha^{\!\top}z\ge\alpha_0$ é válida
+para $P$ e $F=P\cap\{\alpha^{\!\top}z=\alpha_0\}$, então todas as diferenças de
+pontos de $F$ pertencem ao \emph{hiperplano homogêneo}
+$H_\alpha=\{z\in\R^{2n}:\alpha^{\!\top}z=0\}$, que tem dimensão $2n-1$. Logo, para
+provar que $F$ é faceta, basta exibir $2n-1$ diferenças em $F$ que sejam
+linearmente independentes --- automaticamente elas geram $H_\alpha$.
+
+\begin{proposicao}[Não-negatividade em $x$]
+\label{prop:facetax}
+Se $\delta(G)\ge 1$, então $x_v\ge 0$ define uma faceta de $\PRDF(G)$ para todo
+$v\in V$.
+\end{proposicao}
+
+\begin{proof}
+Fixe $v$ e seja $F=\PRDF(G)\cap\{x_v=0\}$. Note que $x_v=0$ corresponde a
+$f(v)\in\{0,2\}$.
+
+\noindent\textbf{Âncora:} $h^0$ com $h^0(v)=2$ e $h^0(u)=1$ para $u\ne v$
+(é RDF, pois nenhum vértice recebe $0$); seu ponto $r^0$ tem $x_v=0$.
+
+\noindent\textbf{Direções, em três blocos.}
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Para cada $u\ne v$: a função $h^u$ com $h^u(v)=2$, $h^u(u)=2$ e
+$h^u(z)=1$ nos demais é RDF (nenhum zero) e tem $x_v=0$. A diferença é
+$a^u=\ey{u}-\ex{u}$.
+
+\item Para cada $u\ne v$: queremos ``desligar'' $u$. Se $v\in N(u)$, tome
+$h$ com $h(u)=0$, $h(v)=2$ e $1$ nos demais: é RDF (o único zero é $u$, e seu
+vizinho $v$ vale $2$) e tem $x_v=0$; a diferença em relação a $r^0$ é
+$-\ex{u}$. Se $v\notin N(u)$, escolha $w\in N(u)$ (existe, e necessariamente
+$w\ne v$) e tome $h$ com $h(u)=0$, $h(w)=2$, $h(v)=2$ e $1$ nos demais: é RDF, tem
+$x_v=0$, e a diferença é $-\ex{u}+a^{w}$. Em ambos os casos,
+combinando com o bloco (i) obtemos $\ex{u}$ no espaço gerado.
+
+\item Uma direção envolvendo $y_v$: escolha $w\in N(v)$ e tome $h$ com
+$h(v)=0$, $h(w)=2$ e $1$ nos demais. É RDF (o único zero é $v$, com vizinho $w$
+valendo $2$) e tem $x_v=0$. A diferença em relação a $r^0$ é
+$-\ey{v}+a^{w}$, donde $\ey{v}$ está no espaço gerado.
+\end{enumerate}
+
+\noindent\textbf{Conclusão.} O espaço gerado pelas diferenças contém $\ex{u}$ e
+$\ey{u}$ para todo $u\ne v$ (bloco (ii) mais bloco (i)), e contém $\ey{v}$
+(bloco (iii)). São $2(n-1)+1=2n-1$ vetores da base canônica, linearmente
+independentes, todos com coordenada $x_v$ nula. Logo $\dimop(F)\ge 2n-1$; como
+$F\ne\PRDF(G)$ (o ponto $p^0$ de $f\equiv1$ tem $x_v=1$), segue
+$\dimop(F)=2n-1$ e $F$ é faceta.
+\end{proof}
+
+\begin{proposicao}[Exclusão mútua]
+\label{prop:facetaxy}
+Se $\delta(G)\ge 1$, então $x_v+y_v\le 1$ define uma faceta de $\PRDF(G)$ para
+todo $v\in V$.
+\end{proposicao}
+
+\begin{proof}
+A face é $F=\PRDF(G)\cap\{x_v+y_v=1\}$, ou seja, o conjunto dos pontos com
+$f(v)\in\{1,2\}$. Tome como âncora $p^0$ ($f\equiv 1$), que está em $F$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Para \emph{todo} $u\in V$ (inclusive $u=v$), a função $f^u$ da
+prova do Teorema~\ref{teo:dimensao} ($f^u(u)=2$, resto $1$) está em $F$: se
+$u\ne v$ então $f(v)=1$; se $u=v$ então $f(v)=2$. Diferenças: $a^u=\ey{u}-\ex{u}$,
+$n$ vetores.
+\item Para cada $u\ne v$, escolha $w\in N(u)$ e tome $g^u$ ($g^u(u)=0$,
+$g^u(w)=2$, resto $1$). Então $f(v)\in\{1,2\}$ (o único vértice zerado é
+$u\ne v$), logo $g^u\in F$, e a diferença é $-\ex{u}+a^{w}$; com o bloco (i),
+obtemos $\ex{u}$, $n-1$ vetores.
+\end{enumerate}
+O espaço gerado contém $\{\ex{u}:u\ne v\}$, logo também
+$\{\ey{u}=a^u+\ex{u}: u\ne v\}$, e ainda $a^v=\ey{v}-\ex{v}$. Esses
+$(n-1)+(n-1)+1=2n-1$ vetores são linearmente independentes (os dois primeiros
+grupos são vetores da base canônica com índices distintos; $a^v$ é o único a usar
+as coordenadas $x_v,y_v$). Todos satisfazem a equação homogênea $z_{x_v}+z_{y_v}=0$.
+Logo $\dimop(F)=2n-1$.
+\end{proof}
+
+\begin{proposicao}[Não-negatividade em $y$]
+\label{prop:facetay}
+Suponha $\delta(G)\ge 1$ e seja $v\in V$. Então $y_v\ge 0$ define uma faceta de
+$\PRDF(G)$ se e somente se
+\[
+  \text{não existe } u\in V \text{ com } N(u)=\{v\},
+\]
+isto é, se e somente se $v$ não é o único vizinho de nenhum vértice (não há
+folha pendurada em $v$).
+\end{proposicao}
+
+\begin{proof}
+($\Leftarrow$) Suponha que nenhum $u$ tenha $N(u)=\{v\}$. Seja
+$F=\PRDF(G)\cap\{y_v=0\}$, ou seja, os pontos com $f(v)\in\{0,1\}$. Âncora:
+$p^0$ ($f\equiv1$), que está em $F$.
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Para cada $u\ne v$: $f^u$ ($f^u(u)=2$, resto $1$) tem $f(v)=1$, logo
+$y_v=0$ e $f^u\in F$. Diferenças $a^u=\ey{u}-\ex{u}$, $n-1$ vetores.
+\item Para cada $u\ne v$: como $N(u)\ne\emptyset$ e $N(u)\ne\{v\}$, existe
+$w\in N(u)\setminus\{v\}$. A função $g$ com $g(u)=0$, $g(w)=2$ e $1$ nos demais
+é RDF e tem $f(v)=1$, logo $g\in F$. A diferença é $-\ex{u}+a^{w}$;
+com (i), obtemos $\ex{u}$.
+\item Para $v$: escolha $w\in N(v)$ e tome $g$ com $g(v)=0$, $g(w)=2$, resto
+$1$. É RDF, e $f(v)=0$ dá $y_v=0$, logo $g\in F$. A diferença é
+$-\ex{v}+a^{w}$; com (i), obtemos $\ex{v}$.
+\end{enumerate}
+O espaço gerado contém $\{\ex{u}: u\in V\}$ ($n$ vetores) e
+$\{\ey{u}: u\ne v\}$ ($n-1$ vetores), num total de $2n-1$ vetores canônicos
+distintos, todos com coordenada $y_v$ nula. Logo $\dimop(F)=2n-1$ e $F$ é faceta.
+
+($\Rightarrow$) Suponha que exista $u$ com $N(u)=\{v\}$. Se $(x,y)\in F$ vem de
+uma RDF $f$ com $f(v)\ne 2$, então $u$ não pode ter $f(u)=0$: seu único vizinho
+é $v$, que não vale $2$. Logo $f(u)\in\{1,2\}$ e todo ponto de $F$ satisfaz
+$x_u+y_u=1$. Assim
+\[
+  F\subseteq \{z\in\R^{2n}\;:\; z_{y_v}=0\}\cap\{z\in\R^{2n}\;:\; z_{x_u}+z_{y_u}=1\},
+\]
+interseção de dois hiperplanos com vetores normais linearmente independentes
+(note que $u\ne v$, pois $v\notin N(v)$). Portanto $\dimop(F)\le 2n-2<2n-1$ e
+$F$ não é faceta.
+\end{proof}
+
+\begin{observacao}
+Pela Observação~\ref{obs:traducao}, as Proposições~\ref{prop:facetax},
+\ref{prop:facetaxy} e \ref{prop:facetay} dizem, na formulação de
+ReVelle--Rosing: $\tilde y_v\le\tilde x_v$ e $\tilde x_v\le 1$ sempre definem
+facetas; $\tilde y_v\ge 0$ define faceta exatamente quando não há folha
+pendurada em $v$. Em compensação, $\tilde x_v\ge 0$ \emph{nunca} define faceta
+(é implicada por $\tilde x_v\ge \tilde y_v\ge 0$).
+\end{observacao}
+
+\section{As restrições de cobertura são sempre facetas}
+\label{sec:cobertura}
+
+O resultado a seguir é o análogo, para a RDF, do Teorema~2.1 de
+\cite{sassano1989} sobre as \emph{neighborhood facets} do politopo de cobertura.
+A diferença é notável: no \emph{set covering} geral, uma linha
+$\sum_{v\in N(u)}x_v\ge 1$ define faceta apenas sob duas condições (não existir
+$u'$ com $N(u')\subseteq N(u)$, e uma condição de ``levantamento''); aqui,
+nenhuma condição é necessária.
+
+\begin{teorema}
+\label{teo:cobertura}
+Seja $G$ com $\delta(G)\ge 1$ e $v\in V$. Então a desigualdade de cobertura
+\[
+  x_v+y_v+\sum_{u\in N(v)}y_u \;\ge\; 1
+\]
+define uma faceta de $\PRDF(G)$.
+\end{teorema}
+
+\begin{proof}
+Escreva $\alpha^{\!\top}z$ para o lado esquerdo e seja
+$F=\PRDF(G)\cap\{\alpha^{\!\top}z=1\}$. Em termos de $f$, um ponto está em $F$
+quando ocorre exatamente uma das situações: (a) $f(v)=1$ e nenhum vizinho de $v$
+vale $2$; (b) $f(v)=2$ e nenhum vizinho de $v$ vale $2$; (c) $f(v)=0$ e
+\emph{exatamente um} vizinho de $v$ vale $2$.
+
+\noindent\textbf{Âncora:} $p^0$ ($f\equiv 1$) --- caso (a), com
+$\alpha^{\!\top}p^0=1$.
+
+\noindent\textbf{Direções.}
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item \emph{Para $v$:} $f^v$ ($f^v(v)=2$, resto $1$) está em $F$ pelo caso (b).
+Diferença: $a^v=\ey{v}-\ex{v}$.
+
+\item \emph{Para $u\notin N[v]$:} $f^u$ ($f^u(u)=2$, resto $1$) mantém $f(v)=1$ e
+nenhum vizinho de $v$ com $2$ (pois $u\notin N(v)$), logo está em $F$ pelo caso
+(a). Diferença: $a^u=\ey{u}-\ex{u}$. São $n-1-|N(v)|$ vetores.
+
+\item \emph{Para $w\in N(v)$:} a função $c^w$ com $c^w(v)=0$, $c^w(w)=2$ e $1$
+nos demais é RDF (o único zero é $v$, e $w\in N(v)$ vale $2$) e está em $F$ pelo
+caso (c). Diferença:
+$\;\gamma^w:=-\ex{v}+\ey{w}-\ex{w}$. São $|N(v)|$ vetores.
+
+\item \emph{``Desligar'' $u\ne v$:} queremos $\ex{u}$ no espaço gerado.
+  \begin{itemize}[nosep]
+  \item Se $u\in N(v)$: tome $h$ com $h(u)=0$, $h(v)=2$, resto $1$. É RDF
+  (o zero é $u$, com vizinho $v$ valendo $2$) e está em $F$ pelo caso (b).
+  Diferença: $-\ex{u}+a^v$; com (i), obtemos $\ex{u}$.
+  \item Se $u\notin N[v]$: escolha $z\in N(u)$ (note $z\ne v$).
+    \begin{itemize}[nosep]
+    \item Se $z\notin N(v)$: tome $h$ com $h(u)=0$, $h(z)=2$, resto $1$. Está em
+    $F$ pelo caso (a). Diferença: $-\ex{u}+a^{z}$; com (ii), obtemos $\ex{u}$.
+    \item Se $z\in N(v)$: tome $h$ com $h(u)=0$, $h(v)=0$, $h(z)=2$, resto $1$.
+    É RDF ($u$ tem vizinho $z$ com $2$; $v$ tem vizinho $z$ com $2$) e está em
+    $F$ pelo caso (c). Diferença: $-\ex{u}+\gamma^{z}$; com (iii), obtemos
+    $\ex{u}$.
+    \end{itemize}
+  \end{itemize}
+  São $n-1$ vetores $\ex{u}$, $u\ne v$.
+\end{enumerate}
+
+\noindent\textbf{Contagem e independência.} O espaço gerado $S$ contém:
+\[
+  \underbrace{\{\ex{u}: u\ne v\}}_{n-1},\qquad
+  \underbrace{\{\ey{u}=a^u+\ex{u}: u\notin N[v]\}}_{n-1-|N(v)|},\qquad
+  \underbrace{a^v=\ey{v}-\ex{v}}_{1},\qquad
+  \underbrace{\{\ey{w}-\ex{v}=\gamma^w+\ex{w}: w\in N(v)\}}_{|N(v)|}.
+\]
+Ao todo $(n-1)+(n-1-|N(v)|)+1+|N(v)|=2n-1$ vetores. Eles são linearmente
+independentes: numa combinação linear nula, os coeficientes dos vetores
+$\ey{u}$ com $u\notin N[v]$, do vetor $a^v$ (única fonte de $\ey{v}$) e de cada
+$\ey{w}-\ex{v}$ (única fonte de $\ey{w}$) devem se anular um a um, olhando as
+coordenadas $y$; e então os coeficientes dos $\ex{u}$ se anulam olhando as
+coordenadas $x$.
+
+Finalmente, todos esses vetores satisfazem a equação homogênea
+$z_{x_v}+z_{y_v}+\sum_{u\in N(v)}z_{y_u}=0$ --- verificação direta: os
+$\ex{u}$ com $u\ne v$ e os $\ey{u}$ com $u\notin N[v]$ têm todas as coordenadas
+relevantes nulas; $a^v$ contribui $-1+1=0$; e $\ey{w}-\ex{v}$ contribui
+$+1-1=0$. Logo $\dimop(F)=2n-1$ e $F$ é faceta.
+\end{proof}
+
+\begin{observacao}[Por que aqui é mais fácil que no \emph{set covering}]
+\label{obs:comparacao}
+No politopo de cobertura $Q(A)$, duas linhas podem ter suportes encaixados
+($N(u')\subseteq N(u)$), e nesse caso a linha maior é redundante --- daí a
+condição (i) do Teorema~2.1 de \cite{sassano1989}. Na matriz da formulação BVV,
+porém, a variável $x_v$ aparece \emph{exclusivamente} na linha de $v$. Logo
+nenhuma linha pode ter suporte contido no de outra, e a patologia simplesmente
+não ocorre. Em linguagem de \emph{set covering}: a matriz da RDF é uma matriz
+$n\times 2n$ do tipo $[\,I \mid A+I\,]$, com $A$ a matriz de adjacência de $G$,
+e o bloco identidade à esquerda é o que garante a incomparabilidade das linhas.
+\end{observacao}
+
+\begin{corolario}
+\label{cor:descricao-parcial}
+Para $G$ com $\delta(G)\ge 1$, a relaxação linear
+\[
+  \Big\{(x,y)\in\R^{2n}\;:\; x_v+y_v+\!\!\sum_{u\in N(v)}\!\!y_u\ge 1,\;
+  x_v+y_v\le 1,\; x_v\ge 0,\; y_v\ge 0 \quad\forall v\in V\Big\}
+\]
+consiste inteiramente de desigualdades que definem facetas de $\PRDF(G)$, com a
+única exceção das desigualdades $y_v\ge 0$ para $v$ com folha pendurada.
+Em particular, \emph{nenhuma} restrição da formulação BVV é redundante nesses
+casos --- toda melhora da relaxação terá de vir de desigualdades novas,
+não de eliminar as existentes.
+\end{corolario}
+
+\section{Verificação computacional}
+\label{sec:verificacao}
+
+Todos os enunciados acima foram verificados por enumeração exaustiva. Para cada
+grafo $G$ (sem vértices isolados) com $n\le 6$ --- são $155$ grafos, obtidos do
+\emph{graph atlas} do \texttt{networkx} --- o programa do
+Apêndice~\ref{ap:codigo}:
+\begin{enumerate}[label=(\arabic*),nosep]
+\item enumera todas as $f\in\{0,1,2\}^V$ e filtra as RDFs;
+\item monta a matriz dos pontos $(x^f,y^f)$ e calcula
+$\dimop(\PRDF(G))$ como o posto da matriz de diferenças;
+\item para cada desigualdade candidata, isola os pontos que a satisfazem com
+igualdade e testa se a dimensão da face é $2n-1$.
+\end{enumerate}
+Resultado: $0$ discrepâncias em $155$ grafos --- inclusive a caracterização
+``com folha pendurada'' da Proposição~\ref{prop:facetay}, que aparece nas duas
+direções. Adicionalmente, grafos com vértice isolado devolveram
+$\dimop<2n$, e o grafo de Petersen ($n=10$, $27\,146$ RDFs) devolveu
+$\dimop=20=2n$.
+
+\begin{observacao}[Recomendação metodológica]
+Vale a pena manter esse programa como bancada de testes ao longo do projeto:
+antes de tentar demonstrar que uma família nova de desigualdades define faceta,
+rode o teste em grafos pequenos. Se a conjectura for falsa, o contraexemplo
+aparece em segundos --- e, mais útil ainda, o menor contraexemplo costuma
+apontar exatamente qual hipótese está faltando (foi assim que a condição de
+folha pendurada da Proposição~\ref{prop:facetay} apareceu).
+\end{observacao}
+
+\section{Próximos passos}
+\label{sec:proximos}
+
+Com dimensão e facetas triviais resolvidas, o programa análogo ao de
+\cite{sassano1989,balas1989,nobili1989} continua assim:
+
+\begin{problema}[Desigualdades de posto]
+Para $H\subseteq V$, quando a desigualdade
+$\sum_{v\in H}(x_v+2y_v)\ge \gR(G[H])$, ou variantes com $\gR$ substituído por
+um limitante inferior computável, é válida para $\PRDF(G)$? E quando define
+faceta? O caminho natural é imitar a Definição~2.1 e o Lema~3.1 de
+\cite{sassano1989}, definindo um \emph{grafo crítico} adequado: dois vértices
+$u,v$ seriam ligados quando remover simultaneamente certas restrições baixasse
+$\gR$ em exatamente uma unidade.
+\end{problema}
+
+\begin{problema}[Estruturas circulantes]
+Sassano obtém suas famílias de facetas a partir de subgrafos bipartidos com
+estrutura circulante (\emph{roses}, \emph{webs}). Qual é o análogo aqui? Como
+a matriz da RDF é $[\,I\mid A+I\,]$, o candidato óbvio é estudar $\PRDF(C_n)$ --- o
+politopo dos ciclos --- onde $A+I$ é circulante. Note que $\gR(C_n)=\lceil 2n/3\rceil$
+\cite{cockayne2004}, o que dá um alvo concreto: descrever completamente
+$\PRDF(C_n)$ seria um resultado publicável e completamente alinhado com o
+projeto.
+\end{problema}
+
+\begin{problema}[Levantamento (\emph{lifting})]
+Transportar os procedimentos de levantamento de \cite{nobili1989} e a teoria de
+\emph{tilting} de \cite{lamothe2024} para $\PRDF$: dada uma faceta de
+$\PRDF(G')$ para $G'\subseteq G$, quando ela se levanta a uma faceta de
+$\PRDF(G)$?
+\end{problema}
+
+\begin{problema}[Do poliedro para o algoritmo]
+Toda faceta nova é um plano de corte. Implementar um \emph{branch-and-cut} que
+separe as famílias encontradas e comparar com os tempos reportados em
+\cite{burger2013,ivanovic2016} fecharia o ciclo teoria$\to$algoritmo --- e é a
+parte do projeto mais próxima de programação.
+\end{problema}
+
+\appendix
+
+\section{Código de verificação}
+\label{ap:codigo}
+
+Arquivo \texttt{verifica\_rdf.py} (requer \texttt{numpy} e \texttt{networkx}).
+
+\lstinputlisting{verifica_rdf.py}
+
+\begin{thebibliography}{99}
+
+\bibitem{balas1989} E.~Balas, S.~M.~Ng.
+\emph{On the set covering polytope: I. All the facets with coefficients in
+$\{0,1,2\}$.} Mathematical Programming 43 (1989) 57--69.
+
+\bibitem{burger2013} A.~P.~Burger, A.~P.~de Villiers, J.~H.~van Vuuren.
+\emph{A binary programming approach towards achieving effective graph
+protection.} Proceedings of the 2013 ORSSA Annual Conference, 19--30.
+
+\bibitem{cockayne2004} E.~J.~Cockayne, P.~A.~Dreyer Jr., S.~M.~Hedetniemi,
+S.~T.~Hedetniemi. \emph{Roman domination in graphs.}
+Discrete Mathematics 278 (2004) 11--22.
+
+\bibitem{ivanovic2016} M.~Ivanović.
+\emph{Improved mixed integer linear programming formulations for Roman
+domination problem.} Publications de l'Institut Mathématique 99(113) (2016)
+51--58.
+
+\bibitem{lamothe2024} F.~Lamothe, C.~Contardo, M.~Gruson.
+\emph{Tilted inequalities and facets of the set covering polytope: a theoretical
+analysis.} Discrete Applied Mathematics 357 (2024) 143--160.
+
+\bibitem{nobili1989} P.~Nobili, A.~Sassano.
+\emph{Facets and lifting procedures for the set covering polytope.}
+Mathematical Programming 45 (1989) 111--137.
+
+\bibitem{revelle2000} C.~S.~ReVelle, K.~E.~Rosing.
+\emph{Defendens Imperium Romanum: a classical problem in military strategy.}
+American Mathematical Monthly 107(7) (2000) 585--594.
+
+\bibitem{sassano1989} A.~Sassano.
+\emph{On the facial structure of the set covering polytope.}
+Mathematical Programming 44 (1989) 181--202.
+
+\end{thebibliography}
+
+\end{document}
