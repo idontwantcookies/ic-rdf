@@ -1,0 +1,9 @@
+BURGER, A. P.; DE VILLIERS, A. P.; VAN VUUREN, J. H. A binary programming approach towards achieving effective graph protection. In: ORSSA ANNUAL CONFERENCE, 2013. Proceedings of the 2013 ORSSA Annual Conference. [S.l.]: Operations Research Society of South Africa, 2013. p. 19-30. ISBN 978-0-7972-1468-2.
+
+COCKAYNE, E. J.; DREYER JR., P. A.; HEDETNIEMI, S. M.; HEDETNIEMI, S. T. Roman domination in graphs. Discrete Mathematics, v. 278, p. 11-22, 2004.
+
+IVANOVIĆ, M. Improved mixed integer linear programing formulations for Roman domination problem. Publications de l'Institut Mathématique, Nouvelle série, v. 99, n. 113, p. 51-58, 2016. DOI: 10.2298/PIM1613051I.
+
+REVELLE, C. S.; ROSING, K. E. Defendens Imperium Romanum: a classical problem in military strategy. The American Mathematical Monthly, v. 107, n. 7, p. 585-594, 2000.
+
+SASSANO, A. On the facial structure of the set covering polytope. Mathematical Programming, v. 44, p. 181-202, 1989.
