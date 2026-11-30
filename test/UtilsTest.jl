@@ -1,4 +1,4 @@
-include("Utils.jl")
+include(joinpath(@__DIR__, "..", "src", "Utils.jl"))
 
 using Test
 using LinearAlgebra

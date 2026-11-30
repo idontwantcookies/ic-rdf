@@ -1,4 +1,4 @@
-include("DominacaoRomana2.jl")
+include(joinpath(@__DIR__, "..", "src", "DominacaoRomana2.jl"))
 
 using Test
 using Random

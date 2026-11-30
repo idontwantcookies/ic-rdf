@@ -1,5 +1,5 @@
-include("DominacaoRomana.jl")
-include("Utils.jl")
+include(joinpath(@__DIR__, "..", "src", "DominacaoRomana.jl"))
+include(joinpath(@__DIR__, "..", "src", "Utils.jl"))
 
 using Test
 using Random
@@ -42,9 +42,9 @@ end
 end
 
 @testset "Grafos N-P" begin
-    root = "casos_de_teste/"
+    root = joinpath(@__DIR__, "casos_de_teste")
     for testfile in readdir(root)
-        n, e = readData(root * testfile)
+        n, e = readData(joinpath(root, testfile))
         w, f = dominacao_romana(n, e)
         valida, texto = solução_minimal(n, e, w, f)
         @test valida

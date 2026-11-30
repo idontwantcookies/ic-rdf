@@ -1,4 +1,4 @@
-include("Utils.jl")
+include(joinpath(@__DIR__, "..", "src", "Utils.jl"))
 
 n = parse(Int, ARGS[1])
 p = parse(Float64, ARGS[2])
